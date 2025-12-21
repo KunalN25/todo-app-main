@@ -1,7 +1,6 @@
 package com.example.todoapp.data
 
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 
 class TodoRepository(private val todoDao: TodoDao) {
     suspend fun insertTodo(todo: TodoEntity): Long {
@@ -16,11 +15,11 @@ class TodoRepository(private val todoDao: TodoDao) {
         todoDao.delete(todo)
     }
 
-    suspend fun getPendingTodos(): List<TodoEntity> {
+    fun getPendingTodos(): Flow<List<TodoEntity>> {
         return todoDao.getPendingTodos()
     }
 
-    suspend fun getCompletedTodos(): List<TodoEntity> {
+    fun getCompletedTodos(): Flow<List<TodoEntity>> {
         return todoDao.getCompletedTodos()
     }
 

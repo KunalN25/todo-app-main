@@ -30,8 +30,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.todoapp.data.TodoEntity
 import com.example.todoapp.data.TodoRepository
+import com.example.todoapp.utils.showToast
 import kotlinx.coroutines.launch
-import android.widget.Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 
@@ -52,10 +52,6 @@ fun AddEditTodoSheet(
 
     LaunchedEffect(todo) {
         titleText = todo?.title ?: ""
-    }
-
-    fun showToast(message: String) {
-        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 
     Surface(
@@ -120,12 +116,12 @@ fun AddEditTodoSheet(
             Button(
                 onClick = {
                     if (titleText.isBlank()) {
-                        showToast("Title cannot be empty")
+                        context.showToast("Title cannot be empty")
                         return@Button
                     }
 
                     if (isError) {
-                        showToast("Title cannot exceed 50 characters")
+                        context.showToast("Title cannot exceed 50 characters")
                         return@Button
                     }
 
@@ -142,7 +138,7 @@ fun AddEditTodoSheet(
                                     completed_at = null
                                 )
                                 repository.insertTodo(newTodo)
-                                showToast("Todo created successfully")
+                                context.showToast("Todo created successfully")
                             } else {
                                 // Update existing todo
                                 val updatedTodo = todo.copy(
@@ -150,12 +146,12 @@ fun AddEditTodoSheet(
                                     updated_at = System.currentTimeMillis()
                                 )
                                 repository.updateTodo(updatedTodo)
-                                showToast("Todo updated successfully")
+                                context.showToast("Todo updated successfully")
                             }
                             onSuccess()
                             onDismiss()
                         } catch (e: Exception) {
-                            showToast("Error: ${e.message}")
+                            context.showToast("Error: ${e.message}")
                         }
                     }
                 },

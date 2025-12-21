@@ -9,7 +9,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.room.Room
 import com.example.todoapp.data.AppDatabase
 import com.example.todoapp.data.TodoEntity
@@ -47,11 +46,9 @@ class MainActivity : ComponentActivity() {
 fun TodoApp(repository: TodoRepository) {
     var showAddEditSheet by remember { mutableStateOf(false) }
     var editingTodo by remember { mutableStateOf<TodoEntity?>(null) }
-    var refreshKey by remember { mutableStateOf(0) }
 
     TodoListScreen(
         repository = repository,
-        refreshKey = refreshKey,
         onShowAddEditSheet = { todo ->
             editingTodo = todo
             showAddEditSheet = true
@@ -69,7 +66,6 @@ fun TodoApp(repository: TodoRepository) {
             onSuccess = {
                 showAddEditSheet = false
                 editingTodo = null
-                refreshKey++ // Trigger refresh
             }
         )
     }

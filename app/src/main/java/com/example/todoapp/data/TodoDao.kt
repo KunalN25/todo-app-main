@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TodoDao {
@@ -18,8 +19,8 @@ interface TodoDao {
     suspend fun delete(todo: TodoEntity)
 
     @Query("SELECT * FROM todos WHERE completed = 0 ORDER BY created_at DESC")
-    suspend fun getPendingTodos(): List<TodoEntity>
+    fun getPendingTodos(): Flow<List<TodoEntity>>
 
     @Query("SELECT * FROM todos WHERE completed = 1 ORDER BY completed_at DESC")
-    suspend fun getCompletedTodos(): List<TodoEntity>
+    fun getCompletedTodos(): Flow<List<TodoEntity>>
 }

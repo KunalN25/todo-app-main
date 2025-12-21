@@ -27,10 +27,9 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -42,56 +41,34 @@ import androidx.compose.ui.unit.dp
 import com.example.todoapp.data.TodoEntity
 import com.example.todoapp.data.TodoRepository
 import kotlinx.coroutines.launch
-import android.widget.Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.graphics.Color
+import com.example.todoapp.utils.showToast
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TodoListScreen(
     repository: TodoRepository,
-    refreshKey: Int = 0,
     onShowAddEditSheet: (TodoEntity?) -> Unit
 ) {
     var selectedTabIndex by remember { mutableIntStateOf(0) }
-    var pendingTodos by remember { mutableStateOf<List<TodoEntity>>(emptyList()) }
-    var completedTodos by remember { mutableStateOf<List<TodoEntity>>(emptyList()) }
+    val pendingTodos by repository.getPendingTodos().collectAsState(initial = emptyList())
+    val completedTodos by repository.getCompletedTodos().collectAsState(initial = emptyList())
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-
-    fun showToast(message: String) {
-        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-    }
-
-    fun loadTodos() {
-        scope.launch {
-            try {
-                pendingTodos = repository.getPendingTodos()
-                completedTodos = repository.getCompletedTodos()
-            } catch (e: Exception) {
-                showToast("Error loading todos: ${e.message}")
-            }
-        }
-    }
-
-    LaunchedEffect(refreshKey) {
-        loadTodos()
-    }
 
     fun toggleTodoCompletion(todo: TodoEntity) {
         scope.launch {
             try {
                 val wasCompleted = todo.completed
                 repository.toggleTodoCompletion(todo)
-                showToast("Todo moved to ${if (wasCompleted) "pending" else "completed"}")
-                loadTodos()
+                context.showToast("Todo moved to ${if (wasCompleted) "pending" else "completed"}")
             } catch (e: Exception) {
-                showToast("Error updating todo: ${e.message}")
+                context.showToast("Error updating todo: ${e.message}")
             }
         }
     }
@@ -100,10 +77,9 @@ fun TodoListScreen(
         scope.launch {
             try {
                 repository.deleteTodo(todo)
-                showToast("Todo deleted successfully")
-                loadTodos()
+                context.showToast("Todo deleted successfully")
             } catch (e: Exception) {
-                showToast("Error deleting todo: ${e.message}")
+                context.showToast("Error deleting todo: ${e.message}")
             }
         }
     }
